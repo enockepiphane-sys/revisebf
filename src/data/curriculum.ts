@@ -21,8 +21,8 @@ const slug = (s: string) =>
 function matiere(id: string, nom: string, emoji: string, lecons: L[]): Matiere {
   const ls: Lecon[] = lecons.map((l) => ({ id: slug(l.titre), titre: l.titre }));
   const questions: Question[] = lecons.flatMap((l, i) => [
-    ...(l.qcm ?? []).map(([q, options, answer]) => ({ type: "qcm" as const, q, options, answer, lecon: ls[i].id })),
-    ...(l.vf ?? []).map(([q, answer]) => ({ type: "vf" as const, q, answer, lecon: ls[i].id })),
+    ...(l.qcm ?? []).map(([q, options, answer]) => ({ type: "qcm" as const, q, options, answer, lecon: ls[i]!.id })),
+    ...(l.vf ?? []).map(([q, answer]) => ({ type: "vf" as const, q, answer, lecon: ls[i]!.id })),
   ]);
   return { id, nom, emoji, lecons: ls, questions };
 }
@@ -160,6 +160,6 @@ export const TOTAL_QUESTIONS = CLASSES.reduce((n, c) => n + c.matieres.reduce((k
 
 export function shuffle<T>(a: T[]): T[] {
   const r = [...a];
-  for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+  for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j]!, r[i]!]; }
   return r;
 }

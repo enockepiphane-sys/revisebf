@@ -37,7 +37,7 @@ function Duel() {
 
   if (e.phase === "jeu") return (
     <AppShell title="Duel">
-      <Quiz key={e.tour} questions={e.qs} joueur={noms[e.tour]} onFinish={(s) => {
+      <Quiz key={e.tour} questions={e.qs} joueur={noms[e.tour]!} onFinish={(s) => {
         const scores = [...e.scores, s];
         if (e.tour === 0) { alert(`${noms[0]} a terminé. Passe le téléphone à ${noms[1]} !`); setE({ ...e, tour: 1, scores }); }
         else { saveResultat({ date: Date.now(), classe: e.classe, matiere: e.matiere, score: Math.max(...scores), total: e.qs.length, mode: "duel" }); setE({ phase: "fin", scores, total: e.qs.length }); }
@@ -45,7 +45,7 @@ function Duel() {
     </AppShell>
   );
 
-  const [a, b] = e.scores;
+  const [a = 0, b = 0] = e.scores;
   return (
     <AppShell title="Duel">
       <div className="card-soft space-y-4 text-center">
