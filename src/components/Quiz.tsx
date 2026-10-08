@@ -21,7 +21,7 @@ export function Quiz({ questions, joueur, onFinish }: { questions: Question[]; j
   const [choix, setChoix] = useState<number | boolean | null>(null);
   const [t, setT] = useState(TEMPS);
   const chrono = useMemo(() => getSettings().chrono, []);
-  const q = questions[i];
+  const q = questions[i]!;
   const repondu = choix !== null;
 
   useEffect(() => { setT(TEMPS); }, [i]);
@@ -60,7 +60,7 @@ export function Quiz({ questions, joueur, onFinish }: { questions: Question[]; j
       </div>
       <div className="grid gap-2.5">
         {q.type === "qcm"
-          ? q.options.map((o, k) => (
+          ? (q as Extract<Question, { type: "qcm" }>).options.map((o: string, k: number) => (
               <button key={k} onClick={() => repondre(k)} className={etat(k)}>
                 <span className="opt-letter">{String.fromCharCode(65 + k)}</span>{o}
               </button>

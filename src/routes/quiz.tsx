@@ -5,12 +5,12 @@ import { Quiz, Resultat } from "@/components/Quiz";
 import { getClasse, getMatiere, shuffle } from "@/data/curriculum";
 import { saveResultat } from "@/lib/progress";
 
-type S = { classe: string; matiere: string; lecon?: string };
+type S = { classe: string; matiere: string; lecon?: string | undefined };
 
 export const Route = createFileRoute("/quiz")({
   validateSearch: (s: Record<string, unknown>): S => ({
-    classe: String(s.classe ?? "6e"), matiere: String(s.matiere ?? "histoire-geographie"),
-    lecon: s.lecon ? String(s.lecon) : undefined,
+    classe: String(s["classe"] ?? "6e"), matiere: String(s["matiere"] ?? "histoire-geographie"),
+    lecon: s["lecon"] ? String(s["lecon"]) : undefined,
   }),
   head: () => ({ meta: [
     { title: "Quiz — RéviseBF" },
