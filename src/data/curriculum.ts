@@ -32,7 +32,9 @@ const SVT = (l: L[]) => matiere("svt", "SVT", "🌱", l);
 const PC = (l: L[]) => matiere("physique-chimie", "Physique-Chimie", "⚗️", l);
 const MATHS = (l: L[]) => matiere("mathematiques", "Mathématiques", "📐", l);
 
-export const CLASSES: Classe[] = [
+import { BANQUE } from "./banque";
+
+const BASE: Classe[] = [
   {
     id: "6e", nom: "6e", cycle: "Post-primaire",
     matieres: [
@@ -153,6 +155,28 @@ export const CLASSES: Classe[] = [
     ],
   },
 ];
+
+// Fusionne la banque de questions (HG + SVT, 6e → Terminale) dans les matières existantes.
+// Une leçon dont le titre existe déjà reçoit les questions en plus ; sinon elle est ajoutée.
+function fusionner(classes: Classe[]): Classe[] {
+  return classes.map((c) => ({
+    ...c,
+    matieres: c.matieres.map((m) => {
+      const extra = BANQUE[c.id]?.[m.id];
+      if (!extra?.length) return m;
+      const lecons = [...m.lecons]; const questions = [...m.questions];
+      for (const l of extra) {
+        const id = slug(l.titre);
+        if (!lecons.some((x) => x.id === id)) lecons.push({ id, titre: l.titre });
+        for (const [q, options, answer] of l.qcm ?? []) questions.push({ type: "qcm", q, options, answer, lecon: id });
+        for (const [q, answer] of l.vf ?? []) questions.push({ type: "vf", q, answer, lecon: id });
+      }
+      return { ...m, lecons, questions };
+    }),
+  }));
+}
+
+export const CLASSES: Classe[] = fusionner(BASE);
 
 export const getClasse = (id: string) => CLASSES.find((c) => c.id === id);
 export const getMatiere = (c: string, m: string) => getClasse(c)?.matieres.find((x) => x.id === m);
