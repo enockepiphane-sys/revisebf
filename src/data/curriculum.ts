@@ -33,6 +33,8 @@ const PC = (l: L[]) => matiere("physique-chimie", "Physique-Chimie", "⚗️", l
 const MATHS = (l: L[]) => matiere("mathematiques", "Mathématiques", "📐", l);
 
 import { BANQUE } from "./banque";
+import { NOUVELLE } from "./questions";
+import type { BLecon } from "./banque";
 
 const BASE: Classe[] = [
   {
@@ -156,12 +158,27 @@ const BASE: Classe[] = [
   },
 ];
 
+// Si une matière possède la liste officielle (dossier ./questions), elle REMPLACE entièrement
+// les anciennes leçons : on garde seulement les leçons officielles, dans l'ordre de la liste.
+function officielle(m: Matiere, ls: BLecon[]): Matiere {
+  const lecons: Lecon[] = []; const questions: Question[] = [];
+  for (const l of ls) {
+    const id = slug(l.titre);
+    lecons.push({ id, titre: l.titre });
+    for (const [q, options, answer] of l.qcm ?? []) questions.push({ type: "qcm", q, options, answer, lecon: id });
+    for (const [q, answer] of l.vf ?? []) questions.push({ type: "vf", q, answer, lecon: id });
+  }
+  return { ...m, lecons, questions };
+}
+
 // Fusionne la banque de questions (HG + SVT, 6e → Terminale) dans les matières existantes.
 // Une leçon dont le titre existe déjà reçoit les questions en plus ; sinon elle est ajoutée.
 function fusionner(classes: Classe[]): Classe[] {
   return classes.map((c) => ({
     ...c,
     matieres: c.matieres.map((m) => {
+      const off = NOUVELLE[c.id]?.[m.id];
+      if (off?.length) return officielle(m, off);
       const extra = BANQUE[c.id]?.[m.id];
       if (!extra?.length) return m;
       const lecons = [...m.lecons]; const questions = [...m.questions];
