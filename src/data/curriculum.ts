@@ -193,7 +193,19 @@ function fusionner(classes: Classe[]): Classe[] {
   }));
 }
 
-export const CLASSES: Classe[] = fusionner(BASE);
+// Ajoute les matières présentes dans ./questions mais absentes de BASE (ex. Maths en 3e).
+const INFOS: Record<string, [string, string]> = {
+  "histoire-geographie": ["Histoire-Géographie", "🌍"], svt: ["SVT", "🌱"],
+  "physique-chimie": ["Physique-Chimie", "⚗️"], mathematiques: ["Mathématiques", "📐"],
+};
+function completer(classes: Classe[]): Classe[] {
+  return classes.map((c) => {
+    const manq = Object.keys(NOUVELLE[c.id] ?? {}).filter((id) => !c.matieres.some((m) => m.id === id) && INFOS[id]);
+    return { ...c, matieres: [...c.matieres, ...manq.map((id) => ({ id, nom: INFOS[id]![0], emoji: INFOS[id]![1], lecons: [], questions: [] }))] };
+  });
+}
+
+export const CLASSES: Classe[] = fusionner(completer(BASE));
 
 export const getClasse = (id: string) => CLASSES.find((c) => c.id === id);
 export const getMatiere = (c: string, m: string) => getClasse(c)?.matieres.find((x) => x.id === m);
