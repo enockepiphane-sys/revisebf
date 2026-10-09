@@ -8,6 +8,7 @@ import svt5 from "./5e-svt";
 import maths5 from "./5e-mathematiques";
 import hg4 from "./4e-histoire-geographie";
 import pc4 from "./4e-physique-chimie";
+import hg3 from "./3e-histoire-geographie";
 
 export const NOUVELLE: Record<string, Record<string, BLecon[]>> = {
   "6e": {
@@ -23,5 +24,8 @@ export const NOUVELLE: Record<string, Record<string, BLecon[]>> = {
   "4e": {
     "histoire-geographie": hg4,
     "physique-chimie": pc4,
+  },
+  "3e": {
+    "histoire-geographie": hg3,
   },
 };
